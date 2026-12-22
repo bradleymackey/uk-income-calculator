@@ -56,8 +56,8 @@
     "vatRate": 0.2
   },
   "childBenefit": {
-    "weeklyRateFirstChild": 26.05,
-    "weeklyRateAdditionalChild": 17.25,
+    "weeklyRateFirstChild": 27.05,
+    "weeklyRateAdditionalChild": 17.9,
     "weeksPerYear": 52,
     "hicbc": {
       "threshold": 60000,
