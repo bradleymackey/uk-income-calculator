@@ -954,6 +954,64 @@ describe('2026/27 tax year', () => {
     expect(r.undergraduateLoanRepayment).toBeCloseTo((30000 - 25000) * 0.09, 2);
     expect(r.postgraduateLoanRepayment).toBeCloseTo((30000 - 21000) * 0.06, 2);
   });
+
+  it('uses 2026/27 child benefit rates (£27.05 first, £17.90 additional)', () => {
+    const cases = [
+      {
+        grossSalary: 50000,
+        numberOfChildren: 1,
+        annualAmount: 1406.6,
+        hicbcCharge: 0,
+        netChildBenefit: 1406.6,
+      },
+      {
+        grossSalary: 50000,
+        numberOfChildren: 2,
+        annualAmount: 2337.4,
+        hicbcCharge: 0,
+        netChildBenefit: 2337.4,
+      },
+      {
+        grossSalary: 70000,
+        numberOfChildren: 2,
+        annualAmount: 2337.4,
+        hicbcCharge: 1168.7,
+        netChildBenefit: 1168.7,
+      },
+      {
+        grossSalary: 80000,
+        numberOfChildren: 2,
+        annualAmount: 2337.4,
+        hicbcCharge: 2337.4,
+        netChildBenefit: 0,
+      },
+    ];
+
+    for (const c of cases) {
+      const r = calculateTax(
+        makeInput({
+          grossSalary: c.grossSalary,
+          numberOfChildren: c.numberOfChildren,
+        }),
+        getTaxRules('2026-27'),
+      );
+      expect(r.childBenefit).not.toBeNull();
+      expect(r.childBenefit!.annualAmount).toBeCloseTo(c.annualAmount, 2);
+      expect(r.childBenefit!.hicbcCharge).toBeCloseTo(c.hicbcCharge, 2);
+      expect(r.childBenefit!.netChildBenefit).toBeCloseTo(c.netChildBenefit, 2);
+    }
+  });
+
+  it('leaves 2025/26 child benefit rates unchanged (£2,251.60 for 2 children)', () => {
+    const r = calculateTax(
+      makeInput({ grossSalary: 50000, numberOfChildren: 2 }),
+      getTaxRules('2025-26'),
+    );
+    expect(r.childBenefit).not.toBeNull();
+    expect(r.childBenefit!.annualAmount).toBeCloseTo(2251.6, 2);
+    expect(r.childBenefit!.hicbcCharge).toBeCloseTo(0, 2);
+    expect(r.childBenefit!.netChildBenefit).toBeCloseTo(2251.6, 2);
+  });
 });
 
 // --- Historical tax years ---
