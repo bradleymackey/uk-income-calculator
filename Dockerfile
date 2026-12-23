@@ -1,5 +1,5 @@
 FROM node:24-slim AS base
-RUN corepack enable pnpm
+RUN corepack enable pnpm && corepack prepare pnpm@10.34.10 --activate
 
 FROM base AS deps
 WORKDIR /app
